@@ -1,16 +1,159 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zeus Predator Global</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeus Predator Global — Command Interface</title>
   <style>
-    body { background-color: #0d1117; color: #ffffff; font-family: sans-serif; text-align: center; padding-top: 50px; }
-    h1 { color: #58a6ff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Arial, sans-serif; }
+    body { background-color: #0d1117; color: #e6edf3; min-height: 100vh; display: flex; flex-direction: column; }
+    
+    /* Header */
+    header { background: #161b22; border-bottom: 1px solid #30363d; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand h1 { color: #58a6ff; font-size: 20px; letter-spacing: 1px; }
+    .brand p { color: #8b949e; font-size: 12px; margin-top: 2px; }
+    .status-pill { background: rgba(46, 160, 67, 0.15); color: #3fb950; border: 1px solid rgba(46, 160, 67, 0.4); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+    /* Login Gate */
+    #login-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 24px; width: 100%; max-width: 380px; }
+    .login-card h2 { color: #58a6ff; font-size: 18px; margin-bottom: 6px; }
+    .login-card p { color: #8b949e; font-size: 13px; margin-bottom: 18px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
+    .field input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 15px; }
+    .btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #238636; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
+    .btn:hover { background: #2ea043; }
+    .btn-blue { background: #1f6feb; }
+    .error-msg { color: #f85149; font-size: 13px; margin-top: 10px; display: none; }
+
+    /* Main Dashboard */
+    #dashboard { display: none; padding: 20px; max-width: 900px; width: 100%; margin: 0 auto; gap: 16px; flex-direction: column; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; }
+    .card h3 { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card .metric { font-size: 24px; font-weight: 700; color: #58a6ff; margin-top: 6px; }
+    .card .sub { font-size: 12px; color: #3fb950; margin-top: 4px; }
+
+    /* Command Terminal */
+    .terminal { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; }
+    .terminal h3 { color: #58a6ff; font-size: 15px; margin-bottom: 10px; }
+    .log-box { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 12px; height: 150px; overflow-y: auto; font-family: monospace; font-size: 13px; color: #8b949e; margin-bottom: 12px; }
+    .log-box div { margin-bottom: 6px; }
+    .cmd-row { display: flex; gap: 8px; }
+    .cmd-row input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 14px; }
+    .cmd-row button { width: auto; padding: 10px 16px; }
+    .logout-btn { background: transparent; border: 1px solid #30363d; color: #8b949e; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <h1>Zeus Predator Global</h1>
-  <p>System online.</p>
+
+  <header>
+    <div class="brand">
+      <h1>ZEUS PREDATOR GLOBAL</h1>
+      <p>Global Intelligence Command Software</p>
+    </div>
+    <span class="status-pill" id="sys-badge">● ONLINE</span>
+  </header>
+
+  <!-- Access Login Screen -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h2>Operator Authentication</h2>
+      <p>Enter your command passcode to unlock telemetry.</p>
+      <div class="field">
+        <label>Operator ID</label>
+        <input type="text" id="operator" value="COMMANDER" />
+      </div>
+      <div class="field">
+        <label>Access Code (Default: 2026)</label>
+        <input type="password" id="passcode" placeholder="Enter passcode" />
+      </div>
+      <button class="btn" onclick="unlockSystem()">Initialize Session</button>
+      <div class="error-msg" id="err">Invalid access code. Try 2026.</div>
+    </div>
+  </div>
+
+  <!-- Main Command Dashboard -->
+  <div id="dashboard">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:14px; color:#8b949e;">Welcome, <strong style="color:#fff;" id="user-label">COMMANDER</strong></span>
+      <button class="logout-btn" onclick="lockSystem()">Lock Session</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Global Nodes</h3>
+        <div class="metric">14 / 14</div>
+        <div class="sub">All relays active</div>
+      </div>
+      <div class="card">
+        <h3>Network Latency</h3>
+        <div class="metric" id="ping-val">24 ms</div>
+        <div class="sub">Optimal routing</div>
+      </div>
+      <div class="card">
+        <h3>Threat Level</h3>
+        <div class="metric" style="color:#3fb950;">LOW</div>
+        <div class="sub">Perimeter secure</div>
+      </div>
+      <div class="card">
+        <h3>Uptime</h3>
+        <div class="metric">99.98%</div>
+        <div class="sub">Continuous sync</div>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <h3>Live Command Log</h3>
+      <div class="log-box" id="log-box">
+        <div>[SYSTEM] Zeus Predator Global v2.0 initialized.</div>
+        <div>[NET] Encrypted uplink established via GitHub Pages edge.</div>
+        <div>[READY] Awaiting operator directives...</div>
+      </div>
+      <div class="cmd-row">
+        <input type="text" id="cmd-input" placeholder="Enter command or status note..." />
+        <button class="btn btn-blue" onclick="runCommand()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function unlockSystem() {
+      const code = document.getElementById('passcode').value.trim();
+      const op = document.getElementById('operator').value.trim() || 'COMMANDER';
+      if (code === '2026') {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'flex';
+        document.getElementById('user-label').textContent = op.toUpperCase();
+        document.getElementById('err').style.display = 'none';
+      } else {
+        document.getElementById('err').style.display = 'block';
+      }
+    }
+
+    function lockSystem() {
+      document.getElementById('passcode').value = '';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+    }
+
+    function runCommand() {
+      const input = document.getElementById('cmd-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const logBox = document.getElementById('log-box');
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const entry = document.createElement('div');
+      entry.style.color = '#e6edf3';
+      entry.textContent = `[${time}] > ${text}`;
+      logBox.appendChild(entry);
+      logBox.scrollTop = logBox.scrollHeight;
+      input.value = '';
+      document.getElementById('ping-val').textContent = (Math.floor(Math.random() * 14) + 18) + ' ms';
+    }
+  </script>
 </body>
 </html>
+1
