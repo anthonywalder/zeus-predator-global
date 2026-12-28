@@ -1,159 +1,363 @@
- 
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zeus Predator Global — Command Interface</title>
+  <title>Zeus Predator Global | Command Dashboard</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Arial, sans-serif; }
-    body { background-color: #0d1117; color: #e6edf3; min-height: 100vh; display: flex; flex-direction: column; }
-    
-    /* Header */
-    header { background: #161b22; border-bottom: 1px solid #30363d; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .brand h1 { color: #58a6ff; font-size: 20px; letter-spacing: 1px; }
-    .brand p { color: #8b949e; font-size: 12px; margin-top: 2px; }
-    .status-pill { background: rgba(46, 160, 67, 0.15); color: #3fb950; border: 1px solid rgba(46, 160, 67, 0.4); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Login Gate */
-    #login-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .login-card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 24px; width: 100%; max-width: 380px; }
-    .login-card h2 { color: #58a6ff; font-size: 18px; margin-bottom: 6px; }
-    .login-card p { color: #8b949e; font-size: 13px; margin-bottom: 18px; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
-    .field input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 15px; }
-    .btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #238636; color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
-    .btn:hover { background: #2ea043; }
-    .btn-blue { background: #1f6feb; }
-    .error-msg { color: #f85149; font-size: 13px; margin-top: 10px; display: none; }
+    /* Auth Overlay */
+    #auth-screen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 1.5rem;
+    }
+    .auth-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 2rem; width: 100%; max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    .auth-card h1 { font-size: 1.45rem; color: var(--accent); letter-spacing: 1px; margin-bottom: 0.25rem; }
+    .auth-card p { color: var(--muted); font-size: 0.875rem; margin-bottom: 1.25rem; }
 
-    /* Main Dashboard */
-    #dashboard { display: none; padding: 20px; max-width: 900px; width: 100%; margin: 0 auto; gap: 16px; flex-direction: column; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; }
-    .card h3 { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
-    .card .metric { font-size: 24px; font-weight: 700; color: #58a6ff; margin-top: 6px; }
-    .card .sub { font-size: 12px; color: #3fb950; margin-top: 4px; }
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+    .tab-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      padding: 0.65rem; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      border-bottom: 2px solid transparent; transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* Command Terminal */
-    .terminal { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; }
-    .terminal h3 { color: #58a6ff; font-size: 15px; margin-bottom: 10px; }
-    .log-box { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 12px; height: 150px; overflow-y: auto; font-family: monospace; font-size: 13px; color: #8b949e; margin-bottom: 12px; }
-    .log-box div { margin-bottom: 6px; }
-    .cmd-row { display: flex; gap: 8px; }
-    .cmd-row input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: #fff; font-size: 14px; }
-    .cmd-row button { width: auto; padding: 10px 16px; }
-    .logout-btn { background: transparent; border: 1px solid #30363d; color: #8b949e; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; text-transform: uppercase; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);
+      background: #020617; color: var(--text); font-size: 0.95rem;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
+    .btn {
+      width: 100%; padding: 0.8rem; border: none; border-radius: 8px;
+      background: var(--accent); color: #020617; font-weight: 700; font-size: 1rem;
+      cursor: pointer; transition: background 0.2s; margin-top: 0.25rem;
+    }
+    .btn:hover { background: var(--accent-hover); color: #fff; }
+    .msg { font-size: 0.85rem; margin-top: 0.75rem; text-align: center; display: none; }
+    .msg.error { color: var(--danger); }
+    .msg.success { color: var(--success); }
+
+    /* Dashboard Screen */
+    #dashboard-screen { display: none; flex-direction: column; min-height: 100vh; }
+    header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--accent); letter-spacing: 1px; }
+    .status-pill { font-size: 0.75rem; background: rgba(34,197,94,0.15); color: var(--success); padding: 0.25rem 0.6rem; border-radius: 999px; margin-left: 0.6rem; }
+    .user-controls { display: flex; align-items: center; gap: 1rem; }
+    .operator-tag { font-size: 0.85rem; color: var(--muted); }
+    .logout-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 0.4rem 0.9rem; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+    }
+    .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    main { padding: 2rem; max-width: 1200px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+    .cards-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+    .card h3 { font-size: 0.85rem; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+    .card .metric { font-size: 1.8rem; font-weight: 700; color: var(--text); }
+    .card .sub { font-size: 0.8rem; color: var(--accent); margin-top: 0.4rem; }
+
+    /* Service Call & Planning Section */
+    .service-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr 1.2fr; }
+    @media (max-width: 850px) { .service-grid { grid-template-columns: 1fr; } }
+    .section-title { font-size: 1.05rem; color: var(--accent); margin-bottom: 0.35rem; font-weight: 700; }
+    .section-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .queue-list { display: flex; flex-direction: column; gap: 0.75rem; max-height: 360px; overflow-y: auto; }
+    .queue-item { background: #020617; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 0.9rem; font-size: 0.88rem; }
+    .queue-item.urgent { border-left-color: var(--danger); }
+    .queue-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 0.25rem; }
+    .queue-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .tag { font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 4px; background: rgba(56,189,248,0.15); color: var(--accent); }
+    .queue-item.urgent .tag { background: rgba(239,68,68,0.15); color: var(--danger); }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
+  <!-- AUTH VIEW -->
+  <div id="auth-screen">
+    <div class="auth-card">
       <h1>ZEUS PREDATOR GLOBAL</h1>
-      <p>Global Intelligence Command Software</p>
-    </div>
-    <span class="status-pill" id="sys-badge">● ONLINE</span>
-  </header>
+      <p>Command &amp; Intelligence Portal</p>
 
-  <!-- Access Login Screen -->
-  <div id="login-screen">
-    <div class="login-card">
-      <h2>Operator Authentication</h2>
-      <p>Enter your command passcode to unlock telemetry.</p>
-      <div class="field">
-        <label>Operator ID</label>
-        <input type="text" id="operator" value="COMMANDER" />
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login" type="button">Sign In</button>
+        <button class="tab-btn" id="tab-signup" type="button">Create Account</button>
       </div>
-      <div class="field">
-        <label>Access Code (Default: 2026)</label>
-        <input type="password" id="passcode" placeholder="Enter passcode" />
-      </div>
-      <button class="btn" onclick="unlockSystem()">Initialize Session</button>
-      <div class="error-msg" id="err">Invalid access code. Try 2026.</div>
+
+      <!-- SIGN IN FORM -->
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-user">Operator ID</label>
+          <input type="text" id="login-user" placeholder="Enter Operator ID" required />
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Access Key</label>
+          <input type="password" id="login-pass" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn">Initialize Session</button>
+        <div id="login-msg" class="msg error"></div>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signup-form" style="display: none;">
+        <div class="form-group">
+          <label for="signup-name">Full Name</label>
+          <input type="text" id="signup-name" placeholder="e.g. Anthony Knight" required />
+        </div>
+        <div class="form-group">
+          <label for="signup-user">Choose Operator ID</label>
+          <input type="text" id="signup-user" placeholder="Create username" required />
+        </div>
+        <div class="form-group">
+          <label for="signup-pass">Create Access Key</label>
+          <input type="password" id="signup-pass" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <button type="submit" class="btn">Register Operator</button>
+        <div id="signup-msg" class="msg"></div>
+      </form>
     </div>
   </div>
 
-  <!-- Main Command Dashboard -->
-  <div id="dashboard">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span style="font-size:14px; color:#8b949e;">Welcome, <strong style="color:#fff;" id="user-label">COMMANDER</strong></span>
-      <button class="logout-btn" onclick="lockSystem()">Lock Session</button>
-    </div>
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-screen">
+    <header>
+      <div>
+        <span class="brand">ZEUS PREDATOR GLOBAL</span>
+        <span class="status-pill">● SYSTEM ONLINE</span>
+      </div>
+      <div class="user-controls">
+        <span class="operator-tag" id="welcome-user">Operator</span>
+        <button class="logout-btn" id="logout-btn">End Session</button>
+      </div>
+    </header>
+    <main>
+      <div class="cards-grid">
+        <div class="card">
+          <h3>Vehicle &amp; Fleet Grid</h3>
+          <div class="metric">1,420</div>
+          <div class="sub">Active Ground Units Tracked</div>
+        </div>
+        <div class="card">
+          <h3>Air &amp; Aviation Telemetry</h3>
+          <div class="metric">14,280</div>
+          <div class="sub">Active Transponders Live</div>
+        </div>
+        <div class="card">
+          <h3>Global Network Nodes</h3>
+          <div class="metric">99.9%</div>
+          <div class="sub">24ms Relay Uplink Active</div>
+        </div>
+        <div class="card">
+          <h3>Energy &amp; Water Grids</h3>
+          <div class="metric">99.4%</div>
+          <div class="sub">All Regional Nodes Connected</div>
+        </div>
+      </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Global Nodes</h3>
-        <div class="metric">14 / 14</div>
-        <div class="sub">All relays active</div>
-      </div>
-      <div class="card">
-        <h3>Network Latency</h3>
-        <div class="metric" id="ping-val">24 ms</div>
-        <div class="sub">Optimal routing</div>
-      </div>
-      <div class="card">
-        <h3>Threat Level</h3>
-        <div class="metric" style="color:#3fb950;">LOW</div>
-        <div class="sub">Perimeter secure</div>
-      </div>
-      <div class="card">
-        <h3>Uptime</h3>
-        <div class="metric">99.98%</div>
-        <div class="sub">Continuous sync</div>
-      </div>
-    </div>
+      <!-- SERVICE CALL & PLANNING FORM -->
+      <div class="service-grid">
+        <div class="card">
+          <div class="section-title">Service Call &amp; Planning Form</div>
+          <div class="section-sub">Dispatch vehicle units, air corridors, or global network service calls.</div>
+          <form id="service-form">
+            <div class="form-group">
+              <label for="svc-sector">Sector / System</label>
+              <select id="svc-sector" required>
+                <option value="Vehicle & Fleet GPS">Vehicle &amp; Fleet GPS</option>
+                <option value="Air & Aviation Command">Air &amp; Aviation Command</option>
+                <option value="Global Network">Global Network</option>
+                <option value="Energy & Water Infrastructure">Energy &amp; Water Infrastructure</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="svc-asset">Vehicle ID / Callsign / Node</label>
+              <input type="text" id="svc-asset" placeholder="e.g. Unit-04, Flight ZK-90, or Node-JM" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-priority">Priority Level</label>
+              <select id="svc-priority">
+                <option value="Standard">Standard Planning</option>
+                <option value="Urgent">Urgent Service Call</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="svc-notes">Route Plan / Service Details</label>
+              <textarea id="svc-notes" rows="3" placeholder="Enter route destination or service details..." required></textarea>
+            </div>
+            <button type="submit" class="btn">Submit Service Call</button>
+          </form>
+        </div>
 
-    <div class="terminal">
-      <h3>Live Command Log</h3>
-      <div class="log-box" id="log-box">
-        <div>[SYSTEM] Zeus Predator Global v2.0 initialized.</div>
-        <div>[NET] Encrypted uplink established via GitHub Pages edge.</div>
-        <div>[READY] Awaiting operator directives...</div>
+        <div class="card">
+          <div class="section-title">Active Dispatch &amp; Planning Log</div>
+          <div class="section-sub">Live queue of submitted service calls and operation plans.</div>
+          <div class="queue-list" id="service-log">
+            <p style="color: var(--muted); font-size: 0.85rem;">No service calls logged yet.</p>
+          </div>
+        </div>
       </div>
-      <div class="cmd-row">
-        <input type="text" id="cmd-input" placeholder="Enter command or status note..." />
-        <button class="btn btn-blue" onclick="runCommand()">Send</button>
-      </div>
-    </div>
+    </main>
   </div>
 
   <script>
-    function unlockSystem() {
-      const code = document.getElementById('passcode').value.trim();
-      const op = document.getElementById('operator').value.trim() || 'COMMANDER';
-      if (code === '2026') {
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('dashboard').style.display = 'flex';
-        document.getElementById('user-label').textContent = op.toUpperCase();
-        document.getElementById('err').style.display = 'none';
+    const DEFAULT_USERS = {
+      admin: { name: "Anthony Knight", pass: "zeus2026" }
+    };
+
+    function getUsers() {
+      const saved = JSON.parse(localStorage.getItem("zpg_users") || "{}");
+      return { ...DEFAULT_USERS, ...saved };
+    }
+
+    const authScreen = document.getElementById("auth-screen");
+    const dashboardScreen = document.getElementById("dashboard-screen");
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const loginForm = document.getElementById("login-form");
+    const signupForm = document.getElementById("signup-form");
+    const loginMsg = document.getElementById("login-msg");
+    const signupMsg = document.getElementById("signup-msg");
+    const welcomeUser = document.getElementById("welcome-user");
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabSignup.classList.remove("active");
+      loginForm.style.display = "block";
+      signupForm.style.display = "none";
+      loginMsg.style.display = "none";
+    });
+
+    tabSignup.addEventListener("click", () => {
+      tabSignup.classList.add("active");
+      tabLogin.classList.remove("active");
+      signupForm.style.display = "block";
+      loginForm.style.display = "none";
+      signupMsg.style.display = "none";
+    });
+
+    signupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("signup-name").value.trim();
+      const user = document.getElementById("signup-user").value.trim().toLowerCase();
+      const pass = document.getElementById("signup-pass").value.trim();
+      const users = getUsers();
+
+      if (users[user]) {
+        signupMsg.textContent = "That Operator ID is already taken.";
+        signupMsg.className = "msg error";
+        signupMsg.style.display = "block";
+        return;
+      }
+
+      const saved = JSON.parse(localStorage.getItem("zpg_users") || "{}");
+      saved[user] = { name, pass };
+      localStorage.setItem("zpg_users", JSON.stringify(saved));
+
+      signupMsg.textContent = "Account created! Switching to Sign In...";
+      signupMsg.className = "msg success";
+      signupMsg.style.display = "block";
+      signupForm.reset();
+
+      setTimeout(() => {
+        tabLogin.click();
+        document.getElementById("login-user").value = user;
+      }, 1000);
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("login-user").value.trim().toLowerCase();
+      const pass = document.getElementById("login-pass").value.trim();
+      const users = getUsers();
+
+      if (users[user] && users[user].pass === pass) {
+        sessionStorage.setItem("zpg_active_user", users[user].name || user);
+        loginMsg.style.display = "none";
+        checkAuth();
       } else {
-        document.getElementById('err').style.display = 'block';
+        loginMsg.textContent = "Invalid Operator ID or Access Key.";
+        loginMsg.style.display = "block";
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      sessionStorage.removeItem("zpg_active_user");
+      checkAuth();
+    });
+
+    function checkAuth() {
+      const activeUser = sessionStorage.getItem("zpg_active_user");
+      if (activeUser) {
+        welcomeUser.textContent = "Operator: " + activeUser;
+        authScreen.style.display = "none";
+        dashboardScreen.style.display = "flex";
+        renderCalls();
+      } else {
+        authScreen.style.display = "flex";
+        dashboardScreen.style.display = "none";
       }
     }
 
-    function lockSystem() {
-      document.getElementById('passcode').value = '';
-      document.getElementById('dashboard').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById("service-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const calls = JSON.parse(localStorage.getItem("zpg_service_calls") || "[]");
+      calls.unshift({
+        sector: document.getElementById("svc-sector").value,
+        asset: document.getElementById("svc-asset").value.trim(),
+        priority: document.getElementById("svc-priority").value,
+        notes: document.getElementById("svc-notes").value.trim(),
+        operator: sessionStorage.getItem("zpg_active_user") || "Operator",
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      localStorage.setItem("zpg_service_calls", JSON.stringify(calls));
+      e.target.reset();
+      renderCalls();
+    });
+
+    function renderCalls() {
+      const calls = JSON.parse(localStorage.getItem("zpg_service_calls") || "[]");
+      const log = document.getElementById("service-log");
+      if (calls.length === 0) {
+        log.innerHTML = '<p style="color: var(--muted); font-size: 0.85rem;">No service calls logged yet.</p>';
+        return;
+      }
+      log.innerHTML = calls.map(c => `
+        <div class="queue-item ${c.priority === 'Urgent' ? 'urgent' : ''}">
+          <div class="queue-top">
+            <span>${c.sector} — ${c.asset}</span>
+            <span class="tag">${c.priority}</span>
+          </div>
+          <div class="queue-meta">Submitted by ${c.operator} • ${c.time}</div>
+          <div>${c.notes}</div>
+        </div>
+      `).join("");
     }
 
-    function runCommand() {
-      const input = document.getElementById('cmd-input');
-      const text = input.value.trim();
-      if (!text) return;
-      const logBox = document.getElementById('log-box');
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const entry = document.createElement('div');
-      entry.style.color = '#e6edf3';
-      entry.textContent = `[${time}] > ${text}`;
-      logBox.appendChild(entry);
-      logBox.scrollTop = logBox.scrollHeight;
-      input.value = '';
-      document.getElementById('ping-val').textContent = (Math.floor(Math.random() * 14) + 18) + ' ms';
-    }
+    checkAuth();
   </script>
 </body>
 </html>
-1
