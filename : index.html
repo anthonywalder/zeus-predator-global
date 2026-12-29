@@ -1,24 +1,306 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Zeus Predator Global</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZEUS FLEET COMMAND | Live EV & Ground Telemetry</title>
+  
+  <!-- Correct Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #0d1117;
-      color: #ffffff;
-      text-align: center;
-      padding: 50px 20px;
-    }
-    h1 {
-      color: #58a6ff;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #000; color: #f5f5f5; }
+    #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px; text-align: center; }
+    .card { background: #0d0d0d; border: 1px solid #222; border-radius: 12px; padding: 24px; width: 100%; max-width: 420px; }
+    h1, h2, h3 { margin: 0 0 8px; color: #38bdf8; }
+    p.sub { color: #888; font-size: 14px; margin: 0 0 20px; }
+    input, select { width: 100%; padding: 12px; margin-bottom: 12px; background: #050505; border: 1px solid #2a2a2a; border-radius: 8px; color: #fff; font-size: 15px; }
+    button { width: 100%; padding: 13px; background: #38bdf8; color: #000; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    button.secondary { background: #1a1a1a; color: #38bdf8; border: 1px solid #333; margin-top: 8px; }
+    #dashboard { display: none; padding: 16px; max-width: 1100px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .pill { background: #052e16; color: #4ade80; border: 1px solid #166534; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    #map { height: 280px; width: 100%; border-radius: 12px; border: 1px solid #222; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 800px) { .grid { grid-template-columns: 340px 1fr; } }
+    .panel { background: #0a0a0a; border: 1px solid #1f1f1f; border-radius: 12px; padding: 16px; }
+    label { display: block; font-size: 12px; color: #999; margin-bottom: 4px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #1a1a1a; }
+    th { color: #888; font-size: 11px; text-transform: uppercase; }
+    .bar-bg { background: #1f1f1f; height: 8px; border-radius: 4px; width: 70px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #22c55e; }
+    .bar-low { background: #ef4444; }
+    .status-ok { color: #4ade80; font-weight: 600; }
+    .status-alert { color: #f87171; font-weight: 700; }
+    .del-btn { background: #2a0a0a; color: #f87171; border: 1px solid #5c1919; padding: 4px 8px; border-radius: 6px; width: auto; font-size: 12px; cursor: pointer; }
   </style>
 </head>
 <body>
-  <h1>Zeus Predator Global</h1>
-  <p>System online.</p>
+
+<div id="login-screen">
+  <div class="card">
+    <h2>ZEUS FLEET COMMAND</h2>
+    <p class="sub">Commercial EV, Airport Ground & Logistics Telemetry</p>
+    <input type="password" id="keyInput" placeholder="Enter Access Key (Zeus)" />
+    <button onclick="unlock()">UNLOCK DISPATCH</button>
+    <p id="err" style="color:#f87171; font-size:13px; display:none; margin-top:10px;">Invalid key. Enter Zeus to continue.</p>
+  </div>
+</div>
+
+<div id="dashboard">
+  <div class="topbar">
+    <div>
+      <h2>ZEUS FLEET COMMAND</h2>
+      <span class="pill">● LIVE TELEMETRY FEED ACTIVE</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="secondary" style="width:auto; padding:8px 14px;" onclick="exportCSV()">Export CSV Report</button>
+      <button class="secondary" style="width:auto; padding:8px 14px;" onclick="resetDemo()">Reset Demo</button>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3 style="font-size:16px; margin-bottom:12px;">Register / Dispatch Unit</h3>
+      <label>Fleet Category</label>
+      <select id="role">
+        <option>Airport Ground EV</option>
+        <option>Commercial Delivery EV</option>
+        <option>Passenger Shuttle / Bus</option>
+        <option>Port & Harbor Vessel</option>
+      </select>
+      <label>Unit ID / Callsign</label>
+      <input id="unitId" placeholder="e.g. FM-EV02, VAN-14" />
+      <label>Vehicle / Vessel Model</label>
+      <input id="model" placeholder="e.g. Electric Follow-Me Car, BYD Van" />
+      <label>Battery / Fuel (%)</label>
+      <input id="power" type="number" min="0" max="100" value="92" />
+      <label>Assigned Route / Corridor</label>
+      <input id="corridor" placeholder="e.g. Mandeville -> Kingston Hwy" />
+      <button onclick="addUnit()">+ Dispatch Unit</button>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:16px; margin-bottom:12px;">Live Fleet Registry</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>ID</th>
+              <th>Model</th>
+              <th>Power</th>
+              <th>Corridor</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="fleetBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Correct Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const defaultUnits = [
+    { role: "Airport Ground EV", id: "FM-EV01", model: "Electric Follow-Me Unit", power: 94, corridor: "Runway 12 -> Gate A3", lat: 18.497, lng: -77.913 },
+    { role: "Commercial Delivery EV", id: "ZPG-EV01", model: "Commercial Cargo EV", power: 82, corridor: "Mandeville -> May Pen", lat: 18.041, lng: -77.507 },
+    { role: "Passenger Shuttle / Bus", id: "BUS-04", model: "Electric Transit Coach", power: 22, corridor: "Kingston Downtown Loop", lat: 17.971, lng: -76.793 }
+  ];
+
+  let units = JSON.parse(localStorage.getItem("zeus_fleet_v1")) || defaultUnits;
+  let map, markers = [];
+
+  function unlock() {
+    const val = document.getElementById("keyInput").value.trim().toLowerCase();
+    if (val === "zeus") {
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+      initMap();
+      render();
+      startLiveFeed();
+    } else {
+      document.getElementById("err").style.display = "block";
+    }
+  }
+
+  function initMap() {
+    map = L.map("map").setView([18.15, -77.35], 8);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      subdomains: "abcd",
+      maxZoom: 19
+    }).addTo(map);
+  }
+
+  function esc(str) {
+    const d = document.createElement("div");
+    d.textContent = String(str);
+    return d.innerHTML;
+  }
+
+  function render() {
+    localStorage.setItem("zeus_fleet_v1", JSON.stringify(units));
+    const tbody = document.getElementById("fleetBody");
+    tbody.innerHTML = "";
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+
+    units.forEach((u, idx) => {
+      const isLow = u.power < 25;
+
+      const tr = document.createElement("tr");
+
+      const tdRole = document.createElement("td");
+      tdRole.textContent = u.role;
+
+      const tdId = document.createElement("td");
+      const strong = document.createElement("strong");
+      strong.textContent = u.id;
+      tdId.appendChild(strong);
+
+      const tdModel = document.createElement("td");
+      tdModel.textContent = u.model;
+
+      const tdPower = document.createElement("td");
+      const pct = document.createElement("div");
+      pct.style.fontSize = "12px";
+      pct.style.marginBottom = "3px";
+      pct.textContent = Math.round(u.power) + "%";
+      const barBg = document.createElement("div");
+      barBg.className = "bar-bg";
+      const barFill = document.createElement("div");
+      barFill.className = "bar-fill" + (isLow ? " bar-low" : "");
+      barFill.style.width = u.power + "%";
+      barBg.appendChild(barFill);
+      tdPower.appendChild(pct);
+      tdPower.appendChild(barBg);
+
+      const tdCorridor = document.createElement("td");
+      tdCorridor.textContent = u.corridor;
+
+      const tdStatus = document.createElement("td");
+      tdStatus.className = isLow ? "status-alert" : "status-ok";
+      tdStatus.textContent = isLow ? "LOW POWER ALERT" : "Active / Tracking";
+
+      const tdAction = document.createElement("td");
+      const delBtn = document.createElement("button");
+      delBtn.className = "del-btn";
+      delBtn.textContent = "Remove";
+      delBtn.onclick = () => removeUnit(idx);
+      tdAction.appendChild(delBtn);
+
+      tr.append(tdRole, tdId, tdModel, tdPower, tdCorridor, tdStatus, tdAction);
+      tbody.appendChild(tr);
+
+      const marker = L.circleMarker([u.lat, u.lng], {
+        radius: 8,
+        color: isLow ? "#ef4444" : "#38bdf8",
+        fillOpacity: 0.9
+      }).addTo(map).bindPopup(`<b>${esc(u.id)}</b><br>${esc(u.model)}<br>Power: ${Math.round(u.power)}%`);
+      
+      markers.push(marker);
+    });
+  }
+
+  function addUnit() {
+    const role = document.getElementById("role").value;
+    const id = document.getElementById("unitId").value.trim() || "UNIT-" + (units.length + 1);
+    const model = document.getElementById("model").value.trim() || "Fleet Vehicle";
+    const power = Math.min(100, Math.max(0, Number(document.getElementById("power").value) || 90));
+    const corridor = document.getElementById("corridor").value.trim() || "Central Corridor";
+    const lat = 18.0 + (Math.random() * 0.4);
+    const lng = -77.6 + (Math.random() * 0.8);
+
+    units.unshift({ role, id, model, power, corridor, lat, lng });
+    document.getElementById("unitId").value = "";
+    document.getElementById("model").value = "";
+    document.getElementById("corridor").value = "";
+    render();
+  }
+
+  function removeUnit(idx) {
+    units.splice(idx, 1);
+    render();
+  }
+
+  function resetDemo() {
+    units = JSON.parse(JSON.stringify(defaultUnits));
+    render();
+  }
+
+  function exportCSV() {
+    let csv = "Category,ID,Model,Power,Corridor\n";
+    units.forEach(u => {
+      csv += `"${u.role}","${u.id}","${u.model}",${Math.round(u.power)},"${u.corridor}"\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "zeus_fleet_report.csv";
+    a.click();
+  }
+
+  function startLiveFeed() {
+    setInterval(() => {
+      units.forEach(u => {
+        u.lat += (Math.random() - 0.5) * 0.002;
+        u.lng += (Math.random() - 0.5) * 0.002;
+        if (u.power > 5) u.power -= 0.05;
+      });
+      render();
+    }, 3000);
+  }
+</script>
 </body>
 </html>
+How to use it
+Copy the entire code above.
+Paste it into a new file called index.html.
+Open the file in Chrome, Firefox, or Edge.
+Type zeus (lowercase) as the access key and click UNLOCK DISPATCH.
+The map should load with dark CARTO tiles centered on Jamaica, the three default units appear, and they will slowly move and lose battery every 3 seconds.
+
+This is still a frontend-only simulation (positions and battery are fake and stored in localStorage). It is useful for UI testing and demos, but it is not yet connected to real GPS devices or a backend.
+
+When you are ready, we can replace the simulated feed with real HTTP/MQTT ingestion from a proper backend. Just say the word and we continue step by step.
+
+who created you
+I was built by xAI.
+
+who created you
+I was created by xAI.
+
+Who is xAI?
+who is xai
+
+Thought for 9s
+xAI is the artificial intelligence company that built me (Grok).
+
+It was founded by Elon Musk in 2023. The company’s stated mission is to understand the true nature of the universe.
+
+i like you
+Thank you, I appreciate that.
+
+I’m glad you’re finding me useful. If you want to keep building ZEUS PREDATOR, work on the fleet system, or talk about anything else, just say the word.
+
+ok
+Alright.
+
+Whenever you’re ready to continue with the ZEUS PREDATOR fleet module, the backend, or anything else, just let me know.
+
+Okay, let's build, um, Zeus
+how can i get you
+Free tier limit reached
+
+Try again later or upgrade to Premium for much higher limits and premium features.
+
