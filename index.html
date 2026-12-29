@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zeus Predator Global | EV Fleet Command</title>
+  <title>Zeus Predator Global | Airport, Airship, Naval & EV Command</title>
   <style>
     :root {
       --bg: #000000;
       --panel: #0a0a0a;
-      --panel-alt: #121212;
+      --panel-alt: #141414;
       --border: #222222;
       --accent: #38bdf8;
       --accent-hover: #0284c7;
@@ -53,37 +53,45 @@
     .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 0.75rem; display: none; }
 
     /* Main Dashboard */
-    #dashboard { display: none; max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
+    #dashboard { display: none; max-width: 1240px; margin: 0 auto; padding: 1.25rem; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
       gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;
     }
     .brand { display: flex; align-items: center; gap: 0.6rem; }
     .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
-    .brand h2 { font-size: 1.2rem; letter-spacing: 0.5px; }
+    .brand h2 { font-size: 1.15rem; letter-spacing: 0.5px; }
     .header-actions { display: flex; gap: 0.5rem; }
 
     /* KPI Stats */
     .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem; margin-bottom: 1.5rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.85rem; margin-bottom: 1.5rem;
     }
     .stat-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.95rem;
     }
-    .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
-    .stat-value { font-size: 1.6rem; font-weight: 700; margin-top: 0.3rem; color: var(--accent); }
+    .stat-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 0.25rem; color: var(--accent); }
 
-    /* Layout Grid */
-    .main-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
-    @media (min-width: 820px) { .main-grid { grid-template-columns: 340px 1fr; } }
+    /* Filter Tabs */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+    .tab-btn {
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 0.45rem 0.8rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    }
+    .tab-btn.active, .tab-btn:hover { border-color: var(--accent); color: var(--text); background: var(--panel-alt); }
+
+    /* Split Layout: Form Left, Registry Right */
+    .main-grid { display: grid; grid-template-columns: 350px 1fr; gap: 1.5rem; align-items: start; }
+    @media (max-width: 780px) { .main-grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem;
     }
     .card h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
 
-    .form-group { margin-bottom: 0.9rem; }
+    .form-group { margin-bottom: 0.85rem; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
     .form-control {
       width: 100%; padding: 0.65rem 0.8rem; background: #000000; border: 1px solid var(--border);
@@ -91,22 +99,22 @@
     }
     .form-control:focus { outline: none; border-color: var(--accent); }
 
-    /* EV Fleet Table */
+    /* Registry Table on the Right */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { text-align: left; padding: 0.75rem 0.6rem; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
     .badge {
-      padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap;
     }
     .badge-active { background: rgba(34, 197, 94, 0.15); color: var(--success); }
-    .badge-charging { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge-standby { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
     .badge-service { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
 
-    .battery-bar {
-      width: 80px; height: 8px; background: #1f1f1f; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px;
+    .energy-bar {
+      width: 65px; height: 8px; background: #1f1f1f; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px;
     }
-    .battery-fill { height: 100%; background: var(--success); }
+    .energy-fill { height: 100%; background: var(--success); }
     .del-btn {
       background: transparent; border: 1px solid #333; color: var(--danger);
       padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem;
@@ -120,7 +128,7 @@
   <div id="auth-screen">
     <div class="auth-card">
       <h1>ZEUS PREDATOR GLOBAL</h1>
-      <p>EV Fleet &amp; Energy Command Access</p>
+      <p>Airport Guidance, Airship, Naval &amp; EV Command</p>
       <form id="login-form">
         <input type="password" id="access-code" class="auth-input" placeholder="Enter Access Key (Zeus)" required />
         <button type="submit" class="btn">UNLOCK COMMAND</button>
@@ -134,7 +142,7 @@
     <header>
       <div class="brand">
         <span class="status-dot"></span>
-        <h2>ZEUS PREDATOR GLOBAL <span style="color:var(--muted); font-weight:400;">| EV FLEET</span></h2>
+        <h2>ZEUS PREDATOR GLOBAL <span style="color:var(--muted); font-weight:400;">| GLOBAL GUIDANCE</span></h2>
       </div>
       <div class="header-actions">
         <button class="btn btn-outline" onclick="exportCSV()">Export CSV</button>
@@ -142,71 +150,102 @@
       </div>
     </header>
 
-    <!-- Fleet Summary -->
+    <!-- Domain KPI Summary -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-label">Registered EVs</div>
+        <div class="stat-label">Total Units</div>
         <div class="stat-value" id="stat-total">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Average Battery</div>
-        <div class="stat-value" id="stat-battery">0%</div>
+        <div class="stat-label">Airport Guidance</div>
+        <div class="stat-value" id="stat-airport">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Active / Charging</div>
-        <div class="stat-value" id="stat-active">0</div>
+        <div class="stat-label">Electric Cars</div>
+        <div class="stat-value" id="stat-car">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Airships</div>
+        <div class="stat-value" id="stat-airship">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Navy Ships</div>
+        <div class="stat-value" id="stat-navy">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Airlines</div>
+        <div class="stat-value" id="stat-air">0</div>
       </div>
     </div>
 
     <div class="main-grid">
-      <!-- Register Electric Car Form -->
+      <!-- Left: Register Unit & Guidance Form -->
       <div class="card">
-        <h3>Register Electric Vehicle</h3>
-        <form id="ev-form">
+        <h3>Program Unit / Guidance</h3>
+        <form id="asset-form">
           <div class="form-group">
-            <label>Plate Number / Unit ID</label>
-            <input type="text" id="ev-plate" class="form-control" placeholder="e.g. ZPG-001" required />
-          </div>
-          <div class="form-group">
-            <label>Make &amp; Model</label>
-            <input type="text" id="ev-model" class="form-control" placeholder="e.g. Tesla Model Y / BYD Seal" required />
-          </div>
-          <div class="form-group">
-            <label>Battery Charge (%)</label>
-            <input type="number" id="ev-battery" class="form-control" min="0" max="100" value="85" required />
-          </div>
-          <div class="form-group">
-            <label>Assigned Hub / Route</label>
-            <input type="text" id="ev-hub" class="form-control" placeholder="e.g. Grid Sector A" required />
-          </div>
-          <div class="form-group">
-            <label>Operational Status</label>
-            <select id="ev-status" class="form-control">
-              <option value="Active">Active on Route</option>
-              <option value="Charging">Charging at Hub</option>
-              <option value="Service">Service / Planning</option>
+            <label>Domain / Guidance Role</label>
+            <select id="asset-sector" class="form-control">
+              <option value="Airport Guidance EV">Airport Guidance EV (Follow-Me / Tug)</option>
+              <option value="Electric Car">Electric Car (Fleet EV)</option>
+              <option value="Airline">Airline / Aircraft Guidance</option>
+              <option value="Airship">Airship / Dirigible</option>
+              <option value="Navy Ship">Navy Ship / Vessel</option>
             </select>
           </div>
-          <button type="submit" class="btn">+ Register EV</button>
+          <div class="form-group">
+            <label>Unit ID / Callsign / Flight</label>
+            <input type="text" id="asset-id" class="form-control" placeholder="e.g. FM-EV01, Flight ZK-90, ZNS-07" required />
+          </div>
+          <div class="form-group">
+            <label>Vehicle / Aircraft / Vessel Model</label>
+            <input type="text" id="asset-model" class="form-control" placeholder="e.g. Electric Follow-Me Car, Boeing 787" required />
+          </div>
+          <div class="form-group">
+            <label>Battery / Fuel / Power (%)</label>
+            <input type="number" id="asset-energy" class="form-control" min="0" max="100" value="95" required />
+          </div>
+          <div class="form-group">
+            <label>Runway / Taxiway / Corridor</label>
+            <input type="text" id="asset-route" class="form-control" placeholder="e.g. Runway 12 -> Gate B4, Atlantic Sector" required />
+          </div>
+          <div class="form-group">
+            <label>Guidance / Operational Status</label>
+            <select id="asset-status" class="form-control">
+              <option value="Guiding / Active">Guiding / Active</option>
+              <option value="Charging / Docked">Charging / Docked / Standby</option>
+              <option value="Service / Planning">Service / Planning</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">+ Program &amp; Deploy Unit</button>
         </form>
       </div>
 
-      <!-- Fleet Roster -->
+      <!-- Right: Live Multi-Domain Registry -->
       <div class="card">
-        <h3>Live Registered EV Fleet</h3>
+        <h3>Live Airport Guidance &amp; Global Registry</h3>
+        <div class="filter-bar">
+          <button class="tab-btn active" onclick="setFilter('All', this)">All Units</button>
+          <button class="tab-btn" onclick="setFilter('Airport Guidance EV', this)">Airport EVs</button>
+          <button class="tab-btn" onclick="setFilter('Airline', this)">Planes / Airlines</button>
+          <button class="tab-btn" onclick="setFilter('Electric Car', this)">Electric Cars</button>
+          <button class="tab-btn" onclick="setFilter('Airship', this)">Airships</button>
+          <button class="tab-btn" onclick="setFilter('Navy Ship', this)">Navy Ships</button>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Unit / Plate</th>
-                <th>Vehicle Model</th>
-                <th>Battery</th>
-                <th>Hub / Route</th>
+                <th>Sector</th>
+                <th>ID / Callsign</th>
+                <th>Model / Class</th>
+                <th>Power / Fuel</th>
+                <th>Runway / Corridor</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
             </thead>
-            <tbody id="fleet-body"></tbody>
+            <tbody id="asset-body"></tbody>
           </table>
         </div>
       </div>
@@ -215,20 +254,24 @@
 
   <script>
     const AUTH_KEY = 'zpg_authenticated';
-    const FLEET_KEY = 'zpg_ev_fleet';
+    const DATA_KEY = 'zpg_global_assets_v3';
 
-    const defaultFleet = [
-      { id: 1, plate: 'ZPG-101', model: 'Tesla Cybertruck', battery: 92, hub: 'North Energy Grid', status: 'Active' },
-      { id: 2, plate: 'ZPG-102', model: 'Rivian R1T', battery: 64, hub: 'Central Supercharger', status: 'Charging' }
+    const defaultAssets = [
+      { id: 1, sector: 'Airport Guidance EV', code: 'FM-EV01', model: 'Electric Follow-Me Unit', energy: 96, route: 'Runway 12 -> Gate A3', status: 'Guiding / Active' },
+      { id: 2, sector: 'Airline', code: 'Flight ZK-90', model: 'Boeing 787 Dreamliner', energy: 84, route: 'Taxiway Alpha -> Gate A3', status: 'Guiding / Active' },
+      { id: 3, sector: 'Electric Car', code: 'ZPG-EV01', model: 'Tesla Cybertruck', energy: 92, route: 'Grid Sector A', status: 'Guiding / Active' },
+      { id: 4, sector: 'Airship', code: 'ZAS-01', model: 'Zeus Heavy Airship', energy: 98, route: 'Stratosphere Sector 1', status: 'Guiding / Active' },
+      { id: 5, sector: 'Navy Ship', code: 'ZNS-07', model: 'Guided-Missile Destroyer', energy: 88, route: 'Caribbean Corridor', status: 'Guiding / Active' }
     ];
 
-    let fleet = JSON.parse(localStorage.getItem(FLEET_KEY)) || defaultFleet;
+    let assets = JSON.parse(localStorage.getItem(DATA_KEY)) || defaultAssets;
+    let currentFilter = 'All';
 
     function checkAuth() {
       if (localStorage.getItem(AUTH_KEY) === 'true') {
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('dashboard').style.display = 'block';
-        renderFleet();
+        renderAssets();
       }
     }
 
@@ -251,74 +294,82 @@
       document.getElementById('access-code').value = '';
     }
 
-    document.getElementById('ev-form').addEventListener('submit', function(e) {
+    document.getElementById('asset-form').addEventListener('submit', function(e) {
       e.preventDefault();
-      const newEV = {
+      const newAsset = {
         id: Date.now(),
-        plate: document.getElementById('ev-plate').value.trim(),
-        model: document.getElementById('ev-model').value.trim(),
-        battery: Math.min(100, Math.max(0, parseInt(document.getElementById('ev-battery').value, 10))),
-        hub: document.getElementById('ev-hub').value.trim(),
-        status: document.getElementById('ev-status').value
+        sector: document.getElementById('asset-sector').value,
+        code: document.getElementById('asset-id').value.trim(),
+        model: document.getElementById('asset-model').value.trim(),
+        energy: Math.min(100, Math.max(0, parseInt(document.getElementById('asset-energy').value, 10))),
+        route: document.getElementById('asset-route').value.trim(),
+        status: document.getElementById('asset-status').value
       };
-      fleet.unshift(newEV);
+      assets.unshift(newAsset);
       saveAndRender();
       this.reset();
-      document.getElementById('ev-battery').value = 85;
+      document.getElementById('asset-energy').value = 95;
     });
 
-    function deleteEV(id) {
-      fleet = fleet.filter(item => item.id !== id);
+    function setFilter(sector, btn) {
+      currentFilter = sector;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAssets();
+    }
+
+    function deleteAsset(id) {
+      assets = assets.filter(item => item.id !== id);
       saveAndRender();
     }
 
     function saveAndRender() {
-      localStorage.setItem(FLEET_KEY, JSON.stringify(fleet));
-      renderFleet();
+      localStorage.setItem(DATA_KEY, JSON.stringify(assets));
+      renderAssets();
     }
 
-    function renderFleet() {
-      const tbody = document.getElementById('fleet-body');
+    function renderAssets() {
+      const tbody = document.getElementById('asset-body');
       tbody.innerHTML = '';
 
-      let totalBat = 0;
-      let activeCount = 0;
+      document.getElementById('stat-total').textContent = assets.length;
+      document.getElementById('stat-airport').textContent = assets.filter(a => a.sector === 'Airport Guidance EV').length;
+      document.getElementById('stat-car').textContent = assets.filter(a => a.sector === 'Electric Car').length;
+      document.getElementById('stat-airship').textContent = assets.filter(a => a.sector === 'Airship').length;
+      document.getElementById('stat-navy').textContent = assets.filter(a => a.sector === 'Navy Ship').length;
+      document.getElementById('stat-air').textContent = assets.filter(a => a.sector === 'Airline').length;
 
-      fleet.forEach(ev => {
-        totalBat += ev.battery;
-        if (ev.status === 'Active' || ev.status === 'Charging') activeCount++;
+      const filtered = currentFilter === 'All' ? assets : assets.filter(a => a.sector === currentFilter);
 
-        const badgeClass = ev.status === 'Active' ? 'badge-active' : (ev.status === 'Charging' ? 'badge-charging' : 'badge-service');
-        const batColor = ev.battery > 50 ? 'var(--success)' : (ev.battery > 20 ? 'var(--warning)' : 'var(--danger)');
+      filtered.forEach(item => {
+        const badgeClass = item.status === 'Guiding / Active' ? 'badge-active' : (item.status === 'Charging / Docked' ? 'badge-standby' : 'badge-service');
+        const barColor = item.energy > 50 ? 'var(--success)' : (item.energy > 20 ? 'var(--warning)' : 'var(--danger)');
 
         const row = `
           <tr>
-            <td><strong>${ev.plate}</strong></td>
-            <td>${ev.model}</td>
+            <td><strong>${item.sector}</strong></td>
+            <td>${item.code}</td>
+            <td>${item.model}</td>
             <td>
-              <div class="battery-bar"><div class="battery-fill" style="width:${ev.battery}%; background:${batColor};"></div></div>
-              ${ev.battery}%
+              <div class="energy-bar"><div class="energy-fill" style="width:${item.energy}%; background:${barColor};"></div></div>
+              ${item.energy}%
             </td>
-            <td>${ev.hub}</td>
-            <td><span class="badge ${badgeClass}">${ev.status}</span></td>
-            <td><button class="del-btn" onclick="deleteEV(${ev.id})">Remove</button></td>
+            <td>${item.route}</td>
+            <td><span class="badge ${badgeClass}">${item.status}</span></td>
+            <td><button class="del-btn" onclick="deleteAsset(${item.id})">Remove</button></td>
           </tr>
         `;
         tbody.insertAdjacentHTML('beforeend', row);
       });
-
-      document.getElementById('stat-total').textContent = fleet.length;
-      document.getElementById('stat-battery').textContent = fleet.length ? Math.round(totalBat / fleet.length) + '%' : '0%';
-      document.getElementById('stat-active').textContent = activeCount;
     }
 
     function exportCSV() {
-      const headers = ['Plate/ID', 'Model', 'Battery %', 'Hub/Route', 'Status'];
-      const rows = fleet.map(e => [e.plate, e.model, e.battery, e.hub, e.status]);
+      const headers = ['Sector', 'ID/Callsign', 'Model/Class', 'Power/Fuel %', 'Runway/Corridor', 'Status'];
+      const rows = assets.map(a => [a.sector, a.code, a.model, a.energy, a.route, a.status]);
       const csvContent = "data:text/csv;charset=utf-8," + [headers, ...rows].map(r => r.join(",")).join("\n");
       const link = document.createElement("a");
       link.setAttribute("href", encodeURI(csvContent));
-      link.setAttribute("download", "zeus_predator_ev_fleet.csv");
+      link.setAttribute("download", "zeus_predator_airport_global.csv");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
